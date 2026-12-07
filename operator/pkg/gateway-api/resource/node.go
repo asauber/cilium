@@ -58,3 +58,7 @@ func (n *NodeResource) GetWatchHandlers(c client.Client, logger *slog.Logger, sc
 func (n *NodeResource) HasStatusSubresource() bool {
 	return false
 }
+
+func (n *NodeResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

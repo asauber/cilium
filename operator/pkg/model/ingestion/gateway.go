@@ -147,6 +147,8 @@ type Input struct {
 	BackendTLSPolicyMap helpers.BackendTLSPolicyServiceMap
 	MergedListeners     []ListenerWithContext
 	InferencePools      []gateway_inf_ext.InferencePool
+
+	AdditionalResources map[schema.GroupKind]any
 }
 
 // GatewayAPI translates Gateway API resources into a model.

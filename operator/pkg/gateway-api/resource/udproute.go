@@ -69,3 +69,7 @@ func (udpr *UDPRouteResource) GetWatchHandlers(c client.Client, logger *slog.Log
 func (udpr *UDPRouteResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (udpr *UDPRouteResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

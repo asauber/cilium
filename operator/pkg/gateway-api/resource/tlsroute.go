@@ -69,3 +69,7 @@ func (tr *TLSRouteResource) GetWatchHandlers(c client.Client, logger *slog.Logge
 func (tr *TLSRouteResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (tr *TLSRouteResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

@@ -58,3 +58,7 @@ func (s *SecretResource) GetWatchHandlers(c client.Client, logger *slog.Logger, 
 func (s *SecretResource) HasStatusSubresource() bool {
 	return false
 }
+
+func (s *SecretResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

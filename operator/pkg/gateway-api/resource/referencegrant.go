@@ -53,3 +53,7 @@ func (rg *ReferenceGrantResource) GetWatchHandlers(c client.Client, logger *slog
 func (rg *ReferenceGrantResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (rg *ReferenceGrantResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

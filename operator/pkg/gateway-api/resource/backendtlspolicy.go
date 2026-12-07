@@ -59,3 +59,7 @@ func (btlsp *BackendTLSPolicyResource) GetWatchHandlers(c client.Client, logger 
 func (btlsp *BackendTLSPolicyResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (btlsp *BackendTLSPolicyResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

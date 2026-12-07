@@ -69,3 +69,7 @@ func (grpcr *GRPCRouteResource) GetWatchHandlers(c client.Client, logger *slog.L
 func (grpcr *GRPCRouteResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (grpcr *GRPCRouteResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

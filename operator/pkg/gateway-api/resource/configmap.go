@@ -59,3 +59,7 @@ func (cm *ConfigMapResource) GetWatchHandlers(c client.Client, logger *slog.Logg
 func (cm *ConfigMapResource) HasStatusSubresource() bool {
 	return false
 }
+
+func (cm *ConfigMapResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

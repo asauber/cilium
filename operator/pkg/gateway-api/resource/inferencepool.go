@@ -53,3 +53,7 @@ func (ip *InferencePoolResource) GetWatchHandlers(c client.Client, logger *slog.
 func (ip *InferencePoolResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (ip *InferencePoolResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

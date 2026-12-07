@@ -58,3 +58,7 @@ func (ns *NamespaceResource) GetWatchHandlers(c client.Client, logger *slog.Logg
 func (ns *NamespaceResource) HasStatusSubresource() bool {
 	return false
 }
+
+func (ns *NamespaceResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

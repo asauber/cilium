@@ -206,7 +206,7 @@ func (r *gatewayReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 	}
 
 	// Step 3: Ingest loaded and validated resources into internal model
-	m := ingestion.GatewayAPI(scopedLog, ingestion.Input{
+	ingestionInputs := ingestion.Input{
 		GatewayClass:        *gwc,
 		GatewayClassConfig:  inputs.GatewayClassConfig,
 		Gateway:             *gw,
@@ -221,7 +221,15 @@ func (r *gatewayReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 		BackendTLSPolicyMap: btlspStatusMap,
 		MergedListeners:     listenerStatusResult.MergedAndValidListeners,
 		InferencePools:      inputs.InferencePools,
-	})
+	}
+	m := ingestion.GatewayAPI(scopedLog, ingestionInputs)
+	m, err = r.resourceRegistry.ApplyIngestionExtensions(ctx, ingestionInputs, m)
+	if err != nil {
+		setGatewayProgrammed(
+			gw, metav1.ConditionFalse, "Unable to apply ingestion extensions", gatewayv1.GatewayReasonNoResources,
+		)
+		return r.handleReconcileErrorWithStatus(ctx, err, original, gw)
+	}
 
 	// Step 4: Translate the listeners into Cilium model
 	cec, svc, eps, err := r.translator.Translate(m)
