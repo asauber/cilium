@@ -93,6 +93,9 @@ type HTTPListener struct {
 	// IPAddress that the listener should listen on.
 	// The string must be parseable as an IP address.
 	Address string `json:"address,omitempty"`
+
+	// Protocol is the protocol configured on the source listener, such as HTTP or HTTPS.
+	Protocol string `json:"-"`
 	// Port on which the service can be expected to be accessed by clients.
 	Port uint32 `json:"port,omitempty"`
 	// Hostname that the listener should match.
@@ -355,8 +358,8 @@ type FullyQualifiedResource struct {
 	UID       string `json:"uid,omitempty"`
 }
 
-// HTTPRouteRule identifies the Gateway API HTTPRoute rule and match that
-// produced a model HTTPRoute.
+// HTTPRouteRule identifies the source route rule and match that produced a
+// model HTTPRoute.
 type HTTPRouteRule struct {
 	Source     FullyQualifiedResource
 	RuleIndex  int
@@ -561,9 +564,9 @@ type HTTPCookieSessionPersistence struct {
 // HTTPRoute holds all the details needed to route HTTP traffic to a backend.
 type HTTPRoute struct {
 	Name string `json:"name,omitempty"`
-	// SourceRule identifies the Gateway API HTTPRoute rule and match that
-	// produced this route when rule identity must be preserved internally.
-	SourceRule *HTTPRouteRule `json:"-"`
+	// SourceRule identifies the source route rule and match that produced this route.
+	SourceRule           *HTTPRouteRule `json:"-"`
+	MergeBackendsByMatch bool           `json:"-"`
 	// Hostnames that the route should match
 	Hostnames []string `json:"hostnames,omitempty"`
 	// SourceHostnames preserves the Gateway API route hostnames before intersection
@@ -728,11 +731,12 @@ func (r *HTTPRoute) GetMatchKey() string {
 }
 
 // GetBackendAggregationKey returns the key used to group backend actions into a
-// single Envoy route. Gateway API routes use rule identity so identical matches
-// from different rules remain separate and retain rule precedence. Legacy
-// callers without rule identity keep the existing match-key aggregation.
+// single Envoy route. Grouping by source rule and match keeps identical matches
+// from different rules separate and preserves rule precedence. Routes without
+// source rule identity and routes that opt into MergeBackendsByMatch use the
+// match key.
 func (r *HTTPRoute) GetBackendAggregationKey() string {
-	if r.SourceRule == nil {
+	if r.SourceRule == nil || r.MergeBackendsByMatch {
 		return r.GetMatchKey()
 	}
 	return r.SourceRule.key()

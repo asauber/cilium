@@ -69,3 +69,7 @@ func (tcpr *TCPRouteResource) GetWatchHandlers(c client.Client, logger *slog.Log
 func (tcpr *TCPRouteResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (tcpr *TCPRouteResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

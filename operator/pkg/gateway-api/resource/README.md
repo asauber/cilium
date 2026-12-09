@@ -6,6 +6,14 @@ This directory contains the files for the Gateway API reconciler Resource Regist
 
 A resource is an interface designed to hold various details about a Kubernetes Kind, including things like a pointer to an empty instance of the concrete type (used for controller-runtime Manager things), whether the Resource has status, and whether it should be Indexed or Watched.
 
+## Ingestion extensions
+
+`Resource` embeds the `IngestionExtension` interface. Its `GetIngestionExtension` method returns a callback that runs
+in registry order after Gateway model ingestion and before translation. Resources without a callback return `nil`.
+
+The callback receives the `ingestion.Input` used to build the model and the current model. Extensions can look up
+per-reconcile data in `AdditionalResources` by Kubernetes group and kind.
+
 ## ResourceConfig
 
 This struct is actually stored in the `helpers` module, but it is key to how ResourceRegistry works. 

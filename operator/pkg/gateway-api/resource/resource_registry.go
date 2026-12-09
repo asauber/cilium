@@ -4,6 +4,7 @@
 package resource
 
 import (
+	"context"
 	"log/slog"
 
 	"k8s.io/apimachinery/pkg/runtime"
@@ -11,6 +12,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 
 	"github.com/cilium/cilium/operator/pkg/gateway-api/helpers"
+	"github.com/cilium/cilium/operator/pkg/model"
+	"github.com/cilium/cilium/operator/pkg/model/ingestion"
 )
 
 // IndexerFuncMap allows iterating over all the required indexers, and adding them
@@ -38,11 +41,13 @@ type Resource interface {
 	Indexable
 	Watchable
 	TrackStatus
+	IngestionExtension
 }
 
 type Registry interface {
 	AddResource(Resource)
 	GetResources() []Resource
+	ApplyIngestionExtensions(context.Context, ingestion.Input, *model.Model) (*model.Model, error)
 }
 
 type GatewayRegistry struct {

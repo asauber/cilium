@@ -72,3 +72,7 @@ func (hr *HTTPRouteResource) GetWatchHandlers(c client.Client, logger *slog.Logg
 func (hr *HTTPRouteResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (hr *HTTPRouteResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

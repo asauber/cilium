@@ -147,6 +147,8 @@ type Input struct {
 	BackendTLSPolicyMap helpers.BackendTLSPolicyServiceMap
 	MergedListeners     []ListenerWithContext
 	InferencePools      []gateway_inf_ext.InferencePool
+
+	AdditionalResources map[schema.GroupKind]any
 }
 
 // GatewayAPI translates Gateway API resources into a model.
@@ -218,6 +220,7 @@ func GatewayAPI(log *slog.Logger, input Input) *model.Model {
 			m.HTTP = append(m.HTTP, model.HTTPListener{
 				Name:                       string(l.Name),
 				Sources:                    []model.FullyQualifiedResource{l.Source},
+				Protocol:                   string(l.Protocol),
 				Port:                       uint32(l.Port),
 				Hostname:                   toHostname(l.Hostname),
 				TLS:                        toTLS(l.TLS, input.ReferenceGrants, l.Source.Namespace, schema.GroupVersionKind{Group: l.Source.Group, Version: l.Source.Version, Kind: l.Source.Kind}),
@@ -502,7 +505,7 @@ func extractRoutes(logger *slog.Logger,
 
 		if len(rule.Matches) == 0 {
 			httpRoutes = append(httpRoutes, model.HTTPRoute{
-				SourceRule:             sourceHTTPRouteRule(hr, ruleIndex, 0),
+				SourceRule:             sourceRouteRule(&hr, helpers.KindHTTPRoute, ruleIndex, 0),
 				Hostnames:              hostnames,
 				Backends:               bes,
 				BackendHTTPFilters:     backendHTTPFilters,
@@ -523,7 +526,7 @@ func extractRoutes(logger *slog.Logger,
 		for matchIndex, match := range rule.Matches {
 			pathMatch := toPathMatch(match)
 			httpRoutes = append(httpRoutes, model.HTTPRoute{
-				SourceRule:             sourceHTTPRouteRule(hr, ruleIndex, matchIndex),
+				SourceRule:             sourceRouteRule(&hr, helpers.KindHTTPRoute, ruleIndex, matchIndex),
 				Hostnames:              hostnames,
 				PathMatch:              pathMatch,
 				HeadersMatch:           toHeaderMatch(match),
@@ -548,15 +551,15 @@ func extractRoutes(logger *slog.Logger,
 	return httpRoutes
 }
 
-func sourceHTTPRouteRule(hr gatewayv1.HTTPRoute, ruleIndex, matchIndex int) *model.HTTPRouteRule {
+func sourceRouteRule(route metav1.Object, kind gatewayv1.Kind, ruleIndex, matchIndex int) *model.HTTPRouteRule {
 	return &model.HTTPRouteRule{
 		Source: model.FullyQualifiedResource{
-			Name:      hr.GetName(),
-			Namespace: hr.GetNamespace(),
+			Name:      route.GetName(),
+			Namespace: route.GetNamespace(),
 			Group:     gatewayv1.GroupVersion.Group,
-			Kind:      "HTTPRoute",
+			Kind:      string(kind),
 			Version:   gatewayv1.GroupVersion.Version,
-			UID:       string(hr.GetUID()),
+			UID:       string(route.GetUID()),
 		},
 		RuleIndex:  ruleIndex,
 		MatchIndex: matchIndex,
@@ -801,6 +804,8 @@ func extractGRPCRoutes(log *slog.Logger, hostnames []string, grpcr gatewayv1.GRP
 
 		if len(rule.Matches) == 0 {
 			grpcRoutes = append(grpcRoutes, model.HTTPRoute{
+				SourceRule:             sourceRouteRule(&grpcr, helpers.KindGRPCRoute, ruleIndex, 0),
+				MergeBackendsByMatch:   true,
 				Hostnames:              hostnames,
 				Backends:               bes,
 				DirectResponse:         dr,
@@ -811,9 +816,11 @@ func extractGRPCRoutes(log *slog.Logger, hostnames []string, grpcr gatewayv1.GRP
 			})
 		}
 
-		for _, match := range rule.Matches {
+		for matchIndex, match := range rule.Matches {
 			pathMatch := toGRPCPathMatch(match)
 			grpcRoutes = append(grpcRoutes, model.HTTPRoute{
+				SourceRule:             sourceRouteRule(&grpcr, helpers.KindGRPCRoute, ruleIndex, matchIndex),
+				MergeBackendsByMatch:   true,
 				Hostnames:              hostnames,
 				PathMatch:              pathMatch,
 				HeadersMatch:           toGRPCHeaderMatch(match),

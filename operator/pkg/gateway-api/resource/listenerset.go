@@ -61,3 +61,7 @@ func (lsr *ListenerSetResource) GetWatchHandlers(c client.Client, logger *slog.L
 func (lsr *ListenerSetResource) HasStatusSubresource() bool {
 	return true
 }
+
+func (lsr *ListenerSetResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}

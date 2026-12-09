@@ -63,3 +63,7 @@ func (es *EndpointSliceResource) GetWatchHandlers(c client.Client, logger *slog.
 func (es *EndpointSliceResource) HasStatusSubresource() bool {
 	return false
 }
+
+func (es *EndpointSliceResource) GetIngestionExtension() IngestionExtensionFunc {
+	return nil
+}
